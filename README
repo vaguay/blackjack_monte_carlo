@@ -1,0 +1,73 @@
+## Blackjack Automated Decision Systems ##
+This program implements an automated decisioin system for the blackjack game. The premise of the system is to replicate the human decision to either "hit" or "stand" with a learned policy built on Monte Carlo simulation. As specified, the game has the following rules:
+
+* One deck reshuffled before each hand
+* Dealer must hit until reaching 17 or higher 
+* Player decisions are hit or stand
+* No doubling down, insurance, or card counting
+
+The program exhibits real world decision making based on costly simulation that happens out of the program, the use of a cached policy, and real-time decisions that can be made efficiently. 
+
+# File Descriptions: 
+player.py: the  implementation of the Blackjack player and learning algorithm
+
+README.md: this document explaining the design, results, and outputs
+
+# Core Methods (Player class)
+
+Player.sim(trials):
+Performs Monte Carlos simulation to learn a hit/stand policy that is optimal in accordance with win rates. In each trial:
+1. A fresh deck is created and shuffled
+2. A player hand and dealer hand are dealt
+3. Evaluate two actions based on the resulting state which is:
+    * stand immediately
+    * hit once, then continue with a fixed baseline policy (hit until 17)
+4. The full game is stimulated for each action and the outcome is recorded whether that is win, loss, or push. 
+
+The function must also estimate two rates for every pair of (player_total, dealer_upcard): the win rate if the player stands and the wine rate if the player hits.
+
+The final decision table is then calculated in the matrix. True is store for hit and false is stored for stand depending on which of the actions has a higher estimated win rate. A MIN_COUNT minimum sample threshold is considered to address noise from rare states before resorting to the empirical estimate. The return value is None, as required. 
+
+Player.hitme(playerhand, dealerfacecard):
+Implements the learned policy as a table lookup O(1). It is implemented where there is always a hit if playerhand <= 11 or always stand if playerhand >= 21. If it is neither case, the learned decision would be returned from the matrix [playerhand][dealerfacecard]. The function only uses the information available during the real play and performs only the lookup (no further computation). The return value is True (for hit) and False (for a stand).
+
+
+Player.play(trials):
+Simulates trials for full games using the learned hitme policy and returns the overall winning percentages. For each game the desk is reshuffled, the player's turn is played (with hitme function), the dealer's turn is played (using fixed rules), and the win/loss outcome is recorded. The return value is the wins/trials (float between 0 and 1).
+
+
+# Sample Strategy Matrix for Learned Policy
+Dealer: A 2 3 4 5 6 7 8 9 10
+12: H H S S S S H H H H
+13: H S S S S S H H H H
+14: H S S S S S H H H H
+15: H S S S S S H H H S
+16: H S S S S S H H H S
+17: H S S S S S H H H S
+18: S S S S S S S S S S
+19: S S S S S S S S S S
+20: S S S S S S S S S S
+
+
+This is a sample of the learned table for hit or stand for player totals 12-20 against dealer upcards A-10. The H is for hit and the S is for stand. The table exhibits the Blackjack patterns that are rather intuitive patterns learned from just simulation (and no strict or rule-based strategy).
+
+# Example Decisions from Policy
+hitme(12, 1) = True
+hitme(18, 4) = False
+
+
+# Performance Results (100,000 Games)
+Games played: 100000
+Wins: 42968
+Win rate: 0.42968
+
+After 100,000 Monte Carlo simulations used for training, the learned policy was evaluated by playing 100,000 full games. The win rate is below 50% which aligns with the house advantage in Blackjack (and a fair system as specified from the spec).
+
+# Further Design Decisions
+The simulation is a natural approach through the implementation of Monte Carlos instead of using alternative analytic solutions. The stichastuc nature of Blackjack and the use of reshuffle after each hand enables the simulation to retain efficiency when making decisions. In terms of efficient solutions, the policy table is cached so constant-time decisions can be made during play. Noisy decisions can be reduced for states that are encountered few times by considering the minimum sample threshold. The problem is divided into subproblems, for exmaple, the sim() function uses full game information. By implementing the hitme() and play() functions to only rely on observable states, the training and execution can be seperated. 
+
+# AI Usage Discussion
+AI tools were used to assist in addressing minor syntax issues and clarifications. For exmaple, there was aid in finding small syntax and logic errors, for example misplaced return statements to meet all required specifications. AI was also used to ensure a full understanding of Monte Carlo simulation and its structure by talking out the concepts at a high-level.
+
+# Conclusion
+This profram depicts the game of Blackjack as a decision system built on the premise of simulation that is applied through a cached policy. The Blackjack player is thus quick and learns entirely from the data as a strategy following the specifications outlined.  
