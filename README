@@ -66,8 +66,5 @@ After 100,000 Monte Carlo simulations used for training, the learned policy was 
 # Further Design Decisions
 The simulation is a natural approach through the implementation of Monte Carlos instead of using alternative analytic solutions. The stichastuc nature of Blackjack and the use of reshuffle after each hand enables the simulation to retain efficiency when making decisions. In terms of efficient solutions, the policy table is cached so constant-time decisions can be made during play. Noisy decisions can be reduced for states that are encountered few times by considering the minimum sample threshold. The problem is divided into subproblems, for exmaple, the sim() function uses full game information. By implementing the hitme() and play() functions to only rely on observable states, the training and execution can be seperated. 
 
-# AI Usage Discussion
-AI tools were used to assist in addressing minor syntax issues and clarifications. For exmaple, there was aid in finding small syntax and logic errors, for example misplaced return statements to meet all required specifications. AI was also used to ensure a full understanding of Monte Carlo simulation and its structure by talking out the concepts at a high-level.
-
 # Conclusion
 This profram depicts the game of Blackjack as a decision system built on the premise of simulation that is applied through a cached policy. The Blackjack player is thus quick and learns entirely from the data as a strategy following the specifications outlined.  
